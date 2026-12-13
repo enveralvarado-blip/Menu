@@ -1,0 +1,414 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Semana, Recetas y Compra</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <!-- Aviso suave no intrusivo -->
+  <div id="aviso-flotante" class="fixed bottom-4 right-4 z-50 hidden max-w-xs bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg"></div>
+
+  <!-- Modal de confirmación sencillo -->
+  <div id="modal-reiniciar" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-sm w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold text-slate-900">Reiniciar ejemplo</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        Volverás a las 25 recetas iniciales, al menú semanal de ejemplo, a la despensa base y al historial de compras inicial.
+      </p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="btn-cancelar-reinicio" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+          Cancelar
+        </button>
+        <button id="btn-confirmar-reinicio" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabecera simple y limpia -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-xs">
+            🥗
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+              Mi Semana, Recetas y Compra
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500">
+              3 comidas + 2 meriendas al día · Todo se guarda solo en tu navegador
+            </p>
+          </div>
+        </div>
+
+        <button id="btn-reiniciar-ejemplo" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+          Reiniciar ejemplo
+        </button>
+      </div>
+
+      <!-- 3 pestañas principales -->
+      <nav aria-label="Navegación principal" class="mt-4 flex gap-2 overflow-x-auto pb-1">
+        <button id="tab-semana" type="button" class="pestana-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-bold transition cursor-pointer flex items-center gap-2">
+          <span>📅</span>
+          <span>Mi Semana y Recetas</span>
+        </button>
+
+        <button id="tab-lista" type="button" class="pestana-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-bold transition cursor-pointer flex items-center gap-2">
+          <span>🛒</span>
+          <span>Lista de Compra</span>
+          <span id="badge-faltan" class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 tabular-nums">0</span>
+        </button>
+
+        <button id="tab-compras" type="button" class="pestana-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-bold transition cursor-pointer flex items-center gap-2">
+          <span>💳</span>
+          <span>Mis Compras</span>
+          <span id="badge-gasto" class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 tabular-nums">0,00 €</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: MI SEMANA Y RECETAS                                        -->
+    <!-- ===================================================================== -->
+    <section id="vista-semana" class="space-y-8">
+      <!-- Bloque 1A: Elegir día y cambiar las 5 tomas -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">¿Qué toca comer hoy?</h2>
+            <p class="text-sm text-slate-500">Elige un día, cambia cualquiera de las 5 tomas con su desplegable y ajusta las raciones.</p>
+          </div>
+          <div id="resumen-dia-raciones" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full self-start md:self-auto tabular-nums"></div>
+        </div>
+
+        <!-- Selector de días de la semana -->
+        <div id="selector-dias" class="flex gap-2 overflow-x-auto pb-2 mb-5"></div>
+
+        <!-- Las 5 tomas del día seleccionado -->
+        <div id="tomas-del-dia" class="space-y-3"></div>
+      </div>
+
+      <!-- Bloque 1B: Editar fácilmente las 5 recetas de cada comida -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Mis 25 Recetas (5 por comida)</h2>
+            <p class="text-sm text-slate-500">Edita el nombre o los ingredientes de cada receta directamente y los cambios se aplican al momento.</p>
+          </div>
+          <div id="selector-comida-recetas" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+        </div>
+
+        <div id="lista-recetas-comida" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: LISTA DE COMPRA                                            -->
+    <!-- ===================================================================== -->
+    <section id="vista-lista" class="hidden space-y-6">
+      <!-- Bloque 2A: Qué comprar ahora -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Qué comprar ahora</h2>
+            <p class="text-sm text-slate-500">
+              Calculado según lo que has planeado esta semana menos lo que ya tienes en casa. Puedes ajustar tu despensa en cualquier momento.
+            </p>
+          </div>
+          <button id="btn-marcar-todo-comprado" type="button" class="self-start sm:self-auto px-4 py-2.5 rounded-2xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+            ✓ Marcar todo lo que falta como comprado
+          </button>
+        </div>
+
+        <div id="lista-que-comprar" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Bloque 2B: Cuándo ir a comprar (ordenado de más urgente a menos) -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <div class="mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Cuándo ir a comprar</h2>
+          <p class="text-sm text-slate-500">
+            Ordenado de más urgente a menos urgente según lo que tienes en casa y cuánto sueles gastar cada día.
+          </p>
+        </div>
+
+        <div id="grupos-cuando-comprar" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: MIS COMPRAS                                                -->
+    <!-- ===================================================================== -->
+    <section id="vista-compras" class="hidden space-y-6">
+      <!-- Total gastado arriba -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total gastado</p>
+          <p id="total-gastado-display" class="text-3xl sm:text-4xl font-extrabold text-emerald-700 mt-1 tabular-nums">0,00 €</p>
+        </div>
+        <div class="text-sm text-slate-500 sm:text-right">
+          <p id="resumen-num-compras" class="font-semibold text-slate-700 tabular-nums">0 compras anotadas</p>
+          <p class="text-xs mt-0.5">Anota tus compras en segundos para llevar el control</p>
+        </div>
+      </div>
+
+      <!-- Fila rápida para añadir una compra en segundos -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">Añadir una compra rápida</h2>
+        <form id="form-compra-rapida" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label for="cmp-fecha" class="block text-xs font-semibold text-slate-600 mb-1">Cuándo</label>
+            <input id="cmp-fecha" type="date" required class="w-full px-3 py-2.5 text-sm rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+
+          <div>
+            <label for="cmp-donde" class="block text-xs font-semibold text-slate-600 mb-1">Dónde</label>
+            <input id="cmp-donde" type="text" required placeholder="Ej. Mercadona, frutería..." class="w-full px-3 py-2.5 text-sm rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-1">
+            <label for="cmp-nota" class="block text-xs font-semibold text-slate-600 mb-1">Qué compraste (opcional)</label>
+            <input id="cmp-nota" type="text" placeholder="Ej. Fruta, leche, huevos..." class="w-full px-3 py-2.5 text-sm rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+
+          <div>
+            <label for="cmp-importe" class="block text-xs font-semibold text-slate-600 mb-1">Cuánto gastaste (€)</label>
+            <input id="cmp-importe" type="number" step="0.01" min="0" required placeholder="24,50" class="w-full px-3 py-2.5 text-sm rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 tabular-nums" />
+          </div>
+
+          <button type="submit" class="w-full px-4 py-2.5 rounded-2xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+            + Guardar compra
+          </button>
+        </form>
+      </div>
+
+      <!-- Listado sencillo de compras -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">Historial</h2>
+        <div id="lista-historial-compras" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * DATOS INICIALES: 25 RECETAS (5 POR CADA UNA DE LAS 5 TOMAS)
+     * =========================================================================
+     */
+    const CLAVE_GUARDADO = 'mi_semana_recetas_compra_sencilla_v1';
+
+    const TOMAS = [
+      { id: 'Desayuno', icono: '🌅', etiqueta: 'Desayuno' },
+      { id: 'Merienda Mañana', icono: '🍏', etiqueta: 'Merienda Mañana' },
+      { id: 'Almuerzo', icono: '🍽️', etiqueta: 'Almuerzo' },
+      { id: 'Merienda Tarde', icono: '🥜', etiqueta: 'Merienda Tarde' },
+      { id: 'Cena', icono: '🌙', etiqueta: 'Cena' }
+    ];
+
+    const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+    function crearEjemploInicial() {
+      const recetas = [
+        // DESAYUNO (5)
+        {
+          id: 'DES-1', comida: 'Desayuno', nombre: 'Avena con manzana y canela',
+          ingredientes: [
+            { nombre: 'Copos de avena', cantidad: 65, unidad: 'g' },
+            { nombre: 'Leche', cantidad: 200, unidad: 'ml' },
+            { nombre: 'Manzana', cantidad: 1, unidad: 'ud' },
+            { nombre: 'Canela', cantidad: 2, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'DES-2', comida: 'Desayuno', nombre: 'Tostadas con aguacate y huevo',
+          ingredientes: [
+            { nombre: 'Pan integral', cantidad: 2, unidad: 'rebanadas' },
+            { nombre: 'Aguacate', cantidad: 0.5, unidad: 'ud' },
+            { nombre: 'Huevo', cantidad: 2, unidad: 'ud' }
+          ]
+        },
+        {
+          id: 'DES-3', comida: 'Desayuno', nombre: 'Yogur griego con frutos rojos y chía',
+          ingredientes: [
+            { nombre: 'Yogur griego', cantidad: 200, unidad: 'g' },
+            { nombre: 'Frutos rojos', cantidad: 90, unidad: 'g' },
+            { nombre: 'Semillas de chía', cantidad: 10, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'DES-4', comida: 'Desayuno', nombre: 'Tortilla de espinacas con pan de centeno',
+          ingredientes: [
+            { nombre: 'Huevo', cantidad: 2, unidad: 'ud' },
+            { nombre: 'Espinacas', cantidad: 60, unidad: 'g' },
+            { nombre: 'Pan de centeno', cantidad: 2, unidad: 'rebanadas' }
+          ]
+        },
+        {
+          id: 'DES-5', comida: 'Desayuno', nombre: 'Batido de plátano, espinaca y bebida de avena',
+          ingredientes: [
+            { nombre: 'Plátano', cantidad: 1, unidad: 'ud' },
+            { nombre: 'Espinacas', cantidad: 45, unidad: 'g' },
+            { nombre: 'Bebida de avena', cantidad: 250, unidad: 'ml' }
+          ]
+        },
+
+        // MERIENDA MAÑANA (5)
+        {
+          id: 'MM-1', comida: 'Merienda Mañana', nombre: 'Manzana con crema de cacahuete',
+          ingredientes: [
+            { nombre: 'Manzana', cantidad: 1, unidad: 'ud' },
+            { nombre: 'Crema de cacahuete', cantidad: 20, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'MM-2', comida: 'Merienda Mañana', nombre: 'Yogur griego con almendras',
+          ingredientes: [
+            { nombre: 'Yogur griego', cantidad: 150, unidad: 'g' },
+            { nombre: 'Almendras', cantidad: 25, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'MM-3', comida: 'Merienda Mañana', nombre: 'Zanahoria y pepino con hummus',
+          ingredientes: [
+            { nombre: 'Zanahoria', cantidad: 1, unidad: 'ud' },
+            { nombre: 'Pepino', cantidad: 0.5, unidad: 'ud' },
+            { nombre: 'Hummus', cantidad: 80, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'MM-4', comida: 'Merienda Mañana', nombre: 'Pera con nueces',
+          ingredientes: [
+            { nombre: 'Pera', cantidad: 1, unidad: 'ud' },
+            { nombre: 'Nueces', cantidad: 25, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'MM-5', comida: 'Merienda Mañana', nombre: 'Kéfir con copos de espelta',
+          ingredientes: [
+            { nombre: 'Kéfir', cantidad: 200, unidad: 'ml' },
+            { nombre: 'Copos de espelta', cantidad: 25, unidad: 'g' }
+          ]
+        },
+
+        // ALMUERZO (5)
+        {
+          id: 'ALM-1', comida: 'Almuerzo', nombre: 'Pollo a la plancha con arroz y brócoli',
+          ingredientes: [
+            { nombre: 'Pechuga de pollo', cantidad: 180, unidad: 'g' },
+            { nombre: 'Arroz', cantidad: 80, unidad: 'g' },
+            { nombre: 'Brócoli', cantidad: 150, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'ALM-2', comida: 'Almuerzo', nombre: 'Lentejas con zanahoria, patata y pimiento',
+          ingredientes: [
+            { nombre: 'Lentejas', cantidad: 85, unidad: 'g' },
+            { nombre: 'Zanahoria', cantidad: 1, unidad: 'ud' },
+            { nombre: 'Patata', cantidad: 140, unidad: 'g' },
+            { nombre: 'Pimiento rojo', cantidad: 0.5, unidad: 'ud' }
+          ]
+        },
+        {
+          id: 'ALM-3', comida: 'Almuerzo', nombre: 'Salmón al horno con quinoa y calabacín',
+          ingredientes: [
+            { nombre: 'Salmón', cantidad: 170, unidad: 'g' },
+            { nombre: 'Quinoa', cantidad: 75, unidad: 'g' },
+            { nombre: 'Calabacín', cantidad: 160, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'ALM-4', comida: 'Almuerzo', nombre: 'Pasta integral con tomate y atún',
+          ingredientes: [
+            { nombre: 'Pasta integral', cantidad: 90, unidad: 'g' },
+            { nombre: 'Tomate triturado', cantidad: 150, unidad: 'g' },
+            { nombre: 'Atún', cantidad: 110, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'ALM-5', comida: 'Almuerzo', nombre: 'Garbanzos con espinacas y huevo',
+          ingredientes: [
+            { nombre: 'Garbanzos cocidos', cantidad: 180, unidad: 'g' },
+            { nombre: 'Espinacas', cantidad: 90, unidad: 'g' },
+            { nombre: 'Huevo', cantidad: 1, unidad: 'ud' }
+          ]
+        },
+
+        // MERIENDA TARDE (5)
+        {
+          id: 'MT-1', comida: 'Merienda Tarde', nombre: 'Plátano con nueces',
+          ingredientes: [
+            { nombre: 'Plátano', cantidad: 1, unidad: 'ud' },
+            { nombre: 'Nueces', cantidad: 25, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'MT-2', comida: 'Merienda Tarde', nombre: 'Tortitas de arroz con queso fresco y canela',
+          ingredientes: [
+            { nombre: 'Tortitas de arroz', cantidad: 3, unidad: 'ud' },
+            { nombre: 'Queso fresco batido', cantidad: 120, unidad: 'g' },
+            { nombre: 'Canela', cantidad: 2, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'MT-3', comida: 'Merienda Tarde', nombre: 'Batido de leche y frutos rojos',
+          ingredientes: [
+            { nombre: 'Leche', cantidad: 220, unidad: 'ml' },
+            { nombre: 'Frutos rojos', cantidad: 100, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'MT-4', comida: 'Merienda Tarde', nombre: 'Mandarinas con almendras',
+          ingredientes: [
+            { nombre: 'Mandarina', cantidad: 2, unidad: 'ud' },
+            { nombre: 'Almendras', cantidad: 20, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'MT-5', comida: 'Merienda Tarde', nombre: 'Yogur griego con miel y semillas de calabaza',
+          ingredientes: [
+            { nombre: 'Yogur griego', cantidad: 160, unidad: 'g' },
+            { nombre: 'Miel', cantidad: 10, unidad: 'g' },
+            { nombre: 'Semillas de calabaza', cantidad: 15, unidad: 'g' }
+          ]
+        },
+
+        // CENA (5)
+        {
+          id: 'CEN-1', comida: 'Cena', nombre: 'Merluza al horno con patata y lechuga',
+          ingredientes: [
+            { nombre: 'Merluza', cantidad: 180, unidad: 'g' },
+            { nombre: 'Patata', cantidad: 130, unidad: 'g' },
+            { nombre: 'Lechuga', cantidad: 80, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'CEN-2', comida: 'Cena', nombre: 'Revuelto de huevo, champiñones y gambas',
+          ingredientes: [
+            { nombre: 'Huevo', cantidad: 2, unidad: 'ud' },
+            { nombre: 'Champiñones', cantidad: 120, unidad: 'g' },
+            { nombre: 'Gambas', cantida
