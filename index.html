@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -411,4 +411,801 @@
           ingredientes: [
             { nombre: 'Huevo', cantidad: 2, unidad: 'ud' },
             { nombre: 'Champiñones', cantidad: 120, unidad: 'g' },
-            { nombre: 'Gambas', cantida
+            { nombre: 'Gambas', cantidad: 110, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'CEN-3', comida: 'Cena', nombre: 'Crema de calabacín y zanahoria con pan',
+          ingredientes: [
+            { nombre: 'Calabacín', cantidad: 180, unidad: 'g' },
+            { nombre: 'Zanahoria', cantidad: 1, unidad: 'ud' },
+            { nombre: 'Pan integral', cantidad: 1, unidad: 'rebanadas' }
+          ]
+        },
+        {
+          id: 'CEN-4', comida: 'Cena', nombre: 'Pavo salteado con pimiento en hojas de lechuga',
+          ingredientes: [
+            { nombre: 'Pechuga de pavo', cantidad: 170, unidad: 'g' },
+            { nombre: 'Pimiento rojo', cantidad: 0.5, unidad: 'ud' },
+            { nombre: 'Lechuga', cantidad: 90, unidad: 'g' }
+          ]
+        },
+        {
+          id: 'CEN-5', comida: 'Cena', nombre: 'Tortilla de calabacín con tomate',
+          ingredientes: [
+            { nombre: 'Huevo', cantidad: 2, unidad: 'ud' },
+            { nombre: 'Calabacín', cantidad: 150, unidad: 'g' },
+            { nombre: 'Tomate triturado', cantidad: 120, unidad: 'g' }
+          ]
+        }
+      ];
+
+      // Plan semanal: 7 días x 5 tomas
+      const semana = {};
+      DIAS.forEach((dia, dIdx) => {
+        semana[dia] = {};
+        TOMAS.forEach((toma, tIdx) => {
+          const opciones = recetas.filter(r => r.comida === toma.id);
+          const elegida = opciones[(dIdx + tIdx) % opciones.length];
+          semana[dia][toma.id] = {
+            recetaId: elegida.id,
+            raciones: 1
+          };
+        });
+      });
+
+      // Despensa actual y consumo diario estimado para saber cuándo comprar
+      const despensa = {
+        'copos de avena': { stock: 120, gastoDia: 65 },
+        'leche': { stock: 450, gastoDia: 420 },
+        'manzana': { stock: 2, gastoDia: 1.5 },
+        'canela': { stock: 30, gastoDia: 3 },
+        'pan integral': { stock: 3, gastoDia: 2.5 },
+        'aguacate': { stock: 1, gastoDia: 0.5 },
+        'huevo': { stock: 5, gastoDia: 3.5 },
+        'yogur griego': { stock: 300, gastoDia: 200 },
+        'frutos rojos': { stock: 100, gastoDia: 95 },
+        'semillas de chía': { stock: 150, gastoDia: 10 },
+        'espinacas': { stock: 70, gastoDia: 70 },
+        'pan de centeno': { stock: 6, gastoDia: 2 },
+        'plátano': { stock: 2, gastoDia: 1.2 },
+        'bebida de avena': { stock: 700, gastoDia: 250 },
+        'crema de cacahuete': { stock: 200, gastoDia: 20 },
+        'almendras': { stock: 90, gastoDia: 25 },
+        'zanahoria': { stock: 3, gastoDia: 1.5 },
+        'pepino': { stock: 2, gastoDia: 0.5 },
+        'hummus': { stock: 150, gastoDia: 80 },
+        'pera': { stock: 3, gastoDia: 1 },
+        'nueces': { stock: 60, gastoDia: 25 },
+        'kéfir': { stock: 400, gastoDia: 200 },
+        'copos de espelta': { stock: 100, gastoDia: 25 },
+        'pechuga de pollo': { stock: 180, gastoDia: 180 },
+        'arroz': { stock: 500, gastoDia: 80 },
+        'brócoli': { stock: 150, gastoDia: 150 },
+        'lentejas': { stock: 400, gastoDia: 85 },
+        'patata': { stock: 300, gastoDia: 140 },
+        'pimiento rojo': { stock: 1, gastoDia: 0.7 },
+        'salmón': { stock: 170, gastoDia: 170 },
+        'quinoa': { stock: 300, gastoDia: 75 },
+        'calabacín': { stock: 200, gastoDia: 160 },
+        'pasta integral': { stock: 450, gastoDia: 90 },
+        'tomate triturado': { stock: 350, gastoDia: 140 },
+        'atún': { stock: 220, gastoDia: 110 },
+        'garbanzos cocidos': { stock: 360, gastoDia: 180 },
+        'tortitas de arroz': { stock: 12, gastoDia: 3 },
+        'queso fresco batido': { stock: 240, gastoDia: 120 },
+        'mandarina': { stock: 4, gastoDia: 2 },
+        'miel': { stock: 220, gastoDia: 10 },
+        'semillas de calabaza': { stock: 120, gastoDia: 15 },
+        'merluza': { stock: 180, gastoDia: 180 },
+        'lechuga': { stock: 100, gastoDia: 85 },
+        'champiñones': { stock: 120, gastoDia: 120 },
+        'gambas': { stock: 110, gastoDia: 110 },
+        'pechuga de pavo': { stock: 200, gastoDia: 170 }
+      };
+
+      const compras = [
+        { id: 1, fecha: '2026-12-08', donde: 'Mercadona', nota: 'Despensa, leche, huevos y yogures', importe: 46.80 },
+        { id: 2, fecha: '2026-12-10', donde: 'Frutería del barrio', nota: 'Manzanas, plátanos, espinacas y calabacín', importe: 19.50 },
+        { id: 3, fecha: '2026-12-12', donde: 'Pescadería / Carnicería', nota: 'Pollo, salmón y merluza', importe: 34.20 }
+      ];
+
+      return { recetas, semana, despensa, compras };
+    }
+
+    /**
+     * =========================================================================
+     * ESTADO DE LA APP Y PERSISTENCIA
+     * =========================================================================
+     */
+    const app = {
+      pestana: 'semana',
+      diaActivo: 'Lunes',
+      comidaRecetasActiva: 'Desayuno',
+      tachados: {}, // clave ingrediente -> boolean
+      datos: crearEjemploInicial()
+    };
+
+    function guardar() {
+      try {
+        localStorage.setItem(CLAVE_GUARDADO, JSON.stringify({
+          pestana: app.pestana,
+          diaActivo: app.diaActivo,
+          comidaRecetasActiva: app.comidaRecetasActiva,
+          tachados: app.tachados,
+          datos: app.datos
+        }));
+      } catch (e) {
+        console.error('Error guardando:', e);
+      }
+    }
+
+    function cargar() {
+      try {
+        const raw = localStorage.getItem(CLAVE_GUARDADO);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.datos && Array.isArray(parsed.datos.recetas)) {
+          app.datos = parsed.datos;
+          if (parsed.pestana) app.pestana = parsed.pestana;
+          if (parsed.diaActivo) app.diaActivo = parsed.diaActivo;
+          if (parsed.comidaRecetasActiva) app.comidaRecetasActiva = parsed.comidaRecetasActiva;
+          if (parsed.tachados) app.tachados = parsed.tachados;
+        }
+      } catch (e) {
+        console.warn('Error cargando datos guardados:', e);
+      }
+    }
+
+    function avisar(texto) {
+      const box = document.getElementById('aviso-flotante');
+      if (!box) return;
+      box.textContent = texto;
+      box.classList.remove('hidden');
+      clearTimeout(avisar._timer);
+      avisar._timer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2400);
+    }
+
+    function fmtNum(n) {
+      const val = Number(n) || 0;
+      if (Math.abs(val - Math.round(val)) < 0.01) return String(Math.round(val));
+      return val.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+    }
+
+    function fmtEur(n) {
+      return (Number(n) || 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * =========================================================================
+     * CÁLCULO DE NECESIDADES SEMANALES Y CUÁNDO COMPRAR
+     * =========================================================================
+     */
+    function calcularListaCompra() {
+      const porId = new Map(app.datos.recetas.map(r => [r.id, r]));
+      const totalSemana = new Map(); // clave -> { nombre, unidad, necesario }
+
+      DIAS.forEach(dia => {
+        const planDia = app.datos.semana[dia] || {};
+        TOMAS.forEach(toma => {
+          const slot = planDia[toma.id];
+          if (!slot) return;
+          const receta = porId.get(slot.recetaId);
+          if (!receta) return;
+          const raciones = Math.max(0.5, Number(slot.raciones) || 1);
+
+          (receta.ingredientes || []).forEach(ing => {
+            const nombreLimpio = (ing.nombre || '').trim();
+            if (!nombreLimpio) return;
+            const clave = nombreLimpio.toLowerCase();
+            const cant = (Number(ing.cantidad) || 0) * raciones;
+
+            if (!totalSemana.has(clave)) {
+              totalSemana.set(clave, {
+                clave,
+                nombre: nombreLimpio,
+                unidad: ing.unidad || 'ud',
+                necesario: 0
+              });
+            }
+            totalSemana.get(clave).necesario += cant;
+          });
+        });
+      });
+
+      const items = Array.from(totalSemana.values()).map(entry => {
+        if (!app.datos.despensa[entry.clave]) {
+          app.datos.despensa[entry.clave] = {
+            stock: 0,
+            gastoDia: Math.max(0.5, Number((entry.necesario / 7).toFixed(2)))
+          };
+        }
+        const desp = app.datos.despensa[entry.clave];
+        const stock = Math.max(0, Number(desp.stock) || 0);
+        const gastoDia = Math.max(0.1, Number(desp.gastoDia) || 1);
+        const falta = Math.max(0, Number((entry.necesario - stock).toFixed(2)));
+        const diasRestantes = stock / gastoDia;
+
+        let urgencia = 'semana'; // 'hoy' | 'pronto' | 'semana'
+        if (diasRestantes <= 1) urgencia = 'hoy';
+        else if (diasRestantes <= 3) urgencia = 'pronto';
+
+        return {
+          clave: entry.clave,
+          nombre: entry.nombre,
+          unidad: entry.unidad,
+          necesario: entry.necesario,
+          stock,
+          gastoDia,
+          falta,
+          diasRestantes,
+          urgencia
+        };
+      });
+
+      items.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+      return items;
+    }
+
+    function actualizarBadgesCabecera(items) {
+      const faltanCount = items.filter(i => i.falta > 0 && !app.tachados[i.clave]).length;
+      const badgeFaltan = document.getElementById('badge-faltan');
+      if (badgeFaltan) {
+        badgeFaltan.textContent = faltanCount > 0 ? `${faltanCount} por comprar` : 'Al día';
+        badgeFaltan.className = faltanCount > 0
+          ? 'text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold tabular-nums'
+          : 'text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold tabular-nums';
+      }
+
+      const totalGastado = (app.datos.compras || []).reduce((s, c) => s + (Number(c.importe) || 0), 0);
+      const badgeGasto = document.getElementById('badge-gasto');
+      if (badgeGasto) badgeGasto.textContent = fmtEur(totalGastado);
+    }
+
+    /**
+     * =========================================================================
+     * PESTAÑA 1: RENDER MI SEMANA Y RECETAS
+     * =========================================================================
+     */
+    function renderSemana() {
+      // Botones de días
+      const selDias = document.getElementById('selector-dias');
+      selDias.innerHTML = DIAS.map(dia => {
+        const activa = dia === app.diaActivo;
+        return `
+          <button type="button" data-dia="${esc(dia)}" class="dia-btn shrink-0 px-4 py-2 rounded-2xl text-sm font-bold transition cursor-pointer ${
+            activa
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }">
+            ${esc(dia)}
+          </button>
+        `;
+      }).join('');
+
+      selDias.querySelectorAll('.dia-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          app.diaActivo = btn.dataset.dia;
+          guardar();
+          renderSemana();
+        });
+      });
+
+      // Resumen raciones del día
+      let racDia = 0;
+      TOMAS.forEach(t => {
+        racDia += Number(app.datos.semana[app.diaActivo]?.[t.id]?.raciones) || 1;
+      });
+      document.getElementById('resumen-dia-raciones').textContent =
+        `${app.diaActivo} · 5 tomas · ${fmtNum(racDia)} raciones`;
+
+      // Las 5 tomas del día seleccionado
+      const porId = new Map(app.datos.recetas.map(r => [r.id, r]));
+      const contTomas = document.getElementById('tomas-del-dia');
+
+      contTomas.innerHTML = TOMAS.map(toma => {
+        const opciones = app.datos.recetas.filter(r => r.comida === toma.id);
+        const slot = app.datos.semana[app.diaActivo][toma.id] || { recetaId: opciones[0]?.id, raciones: 1 };
+        const recetaAct = porId.get(slot.recetaId) || opciones[0];
+        const raciones = Math.max(0.5, Number(slot.raciones) || 1);
+
+        const optsHtml = opciones.map(r =>
+          `<option value="${esc(r.id)}" ${r.id === recetaAct?.id ? 'selected' : ''}>${esc(r.nombre)}</option>`
+        ).join('');
+
+        const ingsTexto = (recetaAct?.ingredientes || [])
+          .map(i => `${esc(i.nombre)} (${fmtNum((Number(i.cantidad) || 0) * raciones)} ${esc(i.unidad)})`)
+          .join(' · ');
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col lg:flex-row lg:items-center gap-3">
+            <div class="lg:w-44 flex items-center gap-2 shrink-0">
+              <span class="text-lg">${toma.icono}</span>
+              <span class="text-sm font-bold text-slate-800">${esc(toma.etiqueta)}</span>
+            </div>
+
+            <div class="flex-1">
+              <select data-toma="${esc(toma.id)}" class="select-receta-dia w-full px-3.5 py-2.5 text-sm font-medium rounded-2xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                ${optsHtml}
+              </select>
+              ${ingsTexto ? `<p class="text-xs text-slate-500 mt-1.5">${ingsTexto}</p>` : ''}
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0 self-start lg:self-center">
+              <button type="button" data-toma="${esc(toma.id)}" data-delta="-0.5" class="btn-rac-delta w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 font-bold text-slate-700 cursor-pointer">−</button>
+              <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-900 tabular-nums">
+                ${fmtNum(raciones)} rac.
+              </span>
+              <button type="button" data-toma="${esc(toma.id)}" data-delta="0.5" class="btn-rac-delta w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 font-bold text-slate-700 cursor-pointer">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      contTomas.querySelectorAll('.select-receta-dia').forEach(sel => {
+        sel.addEventListener('change', () => {
+          app.datos.semana[app.diaActivo][sel.dataset.toma].recetaId = sel.value;
+          guardar();
+          renderSemana();
+          actualizarListaYBadges();
+        });
+      });
+
+      contTomas.querySelectorAll('.btn-rac-delta').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tomaId = btn.dataset.toma;
+          const delta = parseFloat(btn.dataset.delta);
+          const actual = Number(app.datos.semana[app.diaActivo][tomaId].raciones) || 1;
+          app.datos.semana[app.diaActivo][tomaId].raciones = Math.max(0.5, Math.min(10, Number((actual + delta).toFixed(1))));
+          guardar();
+          renderSemana();
+          actualizarListaYBadges();
+        });
+      });
+    }
+
+    function renderRecetasSencillas() {
+      const selComida = document.getElementById('selector-comida-recetas');
+      selComida.innerHTML = TOMAS.map(t => {
+        const activa = t.id === app.comidaRecetasActiva;
+        return `
+          <button type="button" data-comida="${esc(t.id)}" class="comida-tab shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+            activa
+              ? 'bg-slate-900 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }">
+            ${t.icono} ${esc(t.etiqueta)}
+          </button>
+        `;
+      }).join('');
+
+      selComida.querySelectorAll('.comida-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          app.comidaRecetasActiva = btn.dataset.comida;
+          guardar();
+          renderRecetasSencillas();
+        });
+      });
+
+      const recetasFiltradas = app.datos.recetas.filter(r => r.comida === app.comidaRecetasActiva);
+      const grid = document.getElementById('lista-recetas-comida');
+
+      grid.innerHTML = recetasFiltradas.map((receta, idx) => {
+        const ingsHtml = (receta.ingredientes || []).map((ing, iIdx) => `
+          <div class="flex items-center gap-2">
+            <input type="text" value="${esc(ing.nombre)}" data-rid="${esc(receta.id)}" data-iidx="${iIdx}" data-campo="nombre" class="ing-receta-input flex-1 min-w-0 px-2.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" placeholder="Ingrediente" />
+            <input type="number" step="any" min="0.1" value="${esc(ing.cantidad)}" data-rid="${esc(receta.id)}" data-iidx="${iIdx}" data-campo="cantidad" class="ing-receta-input w-20 px-2 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input type="text" value="${esc(ing.unidad)}" data-rid="${esc(receta.id)}" data-iidx="${iIdx}" data-campo="unidad" class="ing-receta-input w-20 px-2 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" placeholder="ud" />
+            <button type="button" data-rid="${esc(receta.id)}" data-iidx="${iIdx}" class="btn-borrar-ing text-slate-400 hover:text-rose-600 px-1.5 py-1 text-sm font-bold cursor-pointer" title="Quitar ingrediente">✕</button>
+          </div>
+        `).join('');
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold text-slate-400">Receta ${idx + 1} de ${recetasFiltradas.length}</span>
+                <button type="button" data-rid="${esc(receta.id)}" class="btn-add-ing text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg cursor-pointer">
+                  + Ingrediente
+                </button>
+              </div>
+
+              <input type="text" value="${esc(receta.nombre)}" data-rid="${esc(receta.id)}" class="nombre-receta-input w-full px-3 py-2 text-sm font-bold text-slate-900 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 mb-3" />
+
+              <div class="space-y-2">
+                ${ingsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Guardar cambios de nombre de receta
+      grid.querySelectorAll('.nombre-receta-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const r = app.datos.recetas.find(item => item.id === inp.dataset.rid);
+          if (!r) return;
+          const val = inp.value.trim();
+          if (val) {
+            r.nombre = val;
+            guardar();
+            renderSemana();
+            avisar('Receta actualizada');
+          }
+        });
+      });
+
+      // Guardar cambios de ingredientes
+      grid.querySelectorAll('.ing-receta-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const r = app.datos.recetas.find(item => item.id === inp.dataset.rid);
+          const iIdx = parseInt(inp.dataset.iidx, 10);
+          const ing = r?.ingredientes?.[iIdx];
+          if (!ing) return;
+
+          if (inp.dataset.campo === 'cantidad') {
+            ing.cantidad = Math.max(0.1, parseFloat(inp.value) || 1);
+          } else {
+            ing[inp.dataset.campo] = inp.value.trim();
+          }
+          guardar();
+          renderSemana();
+          actualizarListaYBadges();
+        });
+      });
+
+      // Añadir ingrediente a receta
+      grid.querySelectorAll('.btn-add-ing').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = app.datos.recetas.find(item => item.id === btn.dataset.rid);
+          if (!r) return;
+          r.ingredientes.push({ nombre: 'Nuevo ingrediente', cantidad: 50, unidad: 'g' });
+          guardar();
+          renderRecetasSencillas();
+          actualizarListaYBadges();
+        });
+      });
+
+      // Quitar ingrediente de receta
+      grid.querySelectorAll('.btn-borrar-ing').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = app.datos.recetas.find(item => item.id === btn.dataset.rid);
+          const iIdx = parseInt(btn.dataset.iidx, 10);
+          if (!r || r.ingredientes.length <= 1) {
+            avisar('Deja al menos un ingrediente en la receta');
+            return;
+          }
+          r.ingredientes.splice(iIdx, 1);
+          guardar();
+          renderRecetasSencillas();
+          renderSemana();
+          actualizarListaYBadges();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * PESTAÑA 2: RENDER LISTA DE COMPRA Y CUÁNDO IR A COMPRAR
+     * =========================================================================
+     */
+    function renderListaCompra(itemsPrecalculados = null) {
+      const items = itemsPrecalculados || calcularListaCompra();
+      actualizarBadgesCabecera(items);
+
+      // 1. Qué comprar ahora
+      const paraComprar = items.filter(i => i.falta > 0);
+      const contComprar = document.getElementById('lista-que-comprar');
+
+      if (paraComprar.length === 0) {
+        contComprar.innerHTML = `
+          <div class="py-8 text-center">
+            <p class="text-base font-bold text-emerald-700">¡Tienes todo cubierto para la semana!</p>
+            <p class="text-sm text-slate-500 mt-1">No te falta ningún ingrediente según tu menú actual y tu despensa.</p>
+          </div>
+        `;
+      } else {
+        contComprar.innerHTML = paraComprar.map(item => {
+          const tachado = Boolean(app.tachados[item.clave]);
+          return `
+            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <label class="flex items-center gap-3 cursor-pointer select-none flex-1 min-w-0">
+                <input type="checkbox" ${tachado ? 'checked' : ''} data-clave="${esc(item.clave)}" class="chk-tachar w-5 h-5 rounded-lg border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+                <div class="min-w-0">
+                  <span class="text-sm sm:text-base font-bold ${tachado ? 'line-through text-slate-400' : 'text-slate-900'}">
+                    ${esc(item.nombre)}
+                  </span>
+                  <span class="ml-2 text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full ${
+                    tachado ? 'bg-slate-100 text-slate-400' : 'bg-amber-100 text-amber-900'
+                  } tabular-nums">
+                    Faltan ${fmtNum(item.falta)} ${esc(item.unidad)}
+                  </span>
+                  <p class="text-xs text-slate-400 mt-0.5 tabular-nums">
+                    Semana: ${fmtNum(item.necesario)} ${esc(item.unidad)} · En casa: ${fmtNum(item.stock)} ${esc(item.unidad)}
+                  </p>
+                </div>
+              </label>
+
+              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                <span class="text-xs text-slate-400">En casa:</span>
+                <input type="number" step="any" min="0" value="${item.stock}" data-clave="${esc(item.clave)}" class="input-stock-rapido w-20 px-2.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-right tabular-nums" title="Ajustar stock en casa" />
+                <button type="button" data-clave="${esc(item.clave)}" data-falta="${item.falta}" class="btn-ya-compre px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                  Ya lo compré
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        contComprar.querySelectorAll('.chk-tachar').forEach(chk => {
+          chk.addEventListener('change', () => {
+            app.tachados[chk.dataset.clave] = chk.checked;
+            guardar();
+            renderListaCompra();
+          });
+        });
+
+        contComprar.querySelectorAll('.input-stock-rapido').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const clave = inp.dataset.clave;
+            app.datos.despensa[clave].stock = Math.max(0, parseFloat(inp.value) || 0);
+            guardar();
+            renderListaCompra();
+          });
+        });
+
+        contComprar.querySelectorAll('.btn-ya-compre').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const clave = btn.dataset.clave;
+            const falta = parseFloat(btn.dataset.falta) || 0;
+            app.datos.despensa[clave].stock = Number(((Number(app.datos.despensa[clave].stock) || 0) + falta).toFixed(2));
+            delete app.tachados[clave];
+            guardar();
+            renderListaCompra();
+            avisar('Añadido a tu despensa');
+          });
+        });
+      }
+
+      // 2. Cuándo ir a comprar ("Hoy", "En 1-2 días", "Esta semana")
+      const hoyItems = items.filter(i => i.urgencia === 'hoy').sort((a, b) => a.diasRestantes - b.diasRestantes);
+      const prontoItems = items.filter(i => i.urgencia === 'pronto').sort((a, b) => a.diasRestantes - b.diasRestantes);
+      const semanaItems = items.filter(i => i.urgencia === 'semana').sort((a, b) => a.diasRestantes - b.diasRestantes);
+
+      const renderGrupoUrgencia = (titulo, subtitulo, lista, estiloTarjeta, estiloBadge) => {
+        const chipsHtml = lista.length === 0
+          ? `<p class="text-xs text-slate-500">Ningún alimento en este tramo ahora mismo.</p>`
+          : `<div class="flex flex-wrap gap-2">
+              ${lista.map(it => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold ${estiloBadge} tabular-nums">
+                  <span>${esc(it.nombre)}</span>
+                  <span class="opacity-75">(${fmtNum(it.diasRestantes)} d)</span>
+                </span>
+              `).join('')}
+            </div>`;
+
+        return `
+          <div class="p-4 rounded-2xl border ${estiloTarjeta}">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
+              <h3 class="text-sm sm:text-base font-extrabold">${titulo}</h3>
+              <span class="text-xs opacity-80">${subtitulo}</span>
+            </div>
+            ${chipsHtml}
+          </div>
+        `;
+      };
+
+      document.getElementById('grupos-cuando-comprar').innerHTML =
+        renderGrupoUrgencia(
+          '🔴 Hoy',
+          'Se acaban hoy o en menos de 1 día',
+          hoyItems,
+          'bg-rose-50/70 border-rose-200 text-rose-950',
+          'bg-white text-rose-800 border border-rose-200'
+        ) +
+        renderGrupoUrgencia(
+          '🟡 En 1-2 días',
+          'Te quedan entre 1 y 3 días de margen',
+          prontoItems,
+          'bg-amber-50/70 border-amber-200 text-amber-950',
+          'bg-white text-amber-900 border border-amber-200'
+        ) +
+        renderGrupoUrgencia(
+          '🟢 Esta semana',
+          'Tienes stock para más de 3 días',
+          semanaItems,
+          'bg-emerald-50/60 border-emerald-200 text-emerald-950',
+          'bg-white text-emerald-900 border border-emerald-200'
+        );
+    }
+
+    function marcarTodoComprado() {
+      const items = calcularListaCompra().filter(i => i.falta > 0);
+      if (items.length === 0) {
+        avisar('No hay nada pendiente por comprar');
+        return;
+      }
+      items.forEach(it => {
+        app.datos.despensa[it.clave].stock = Number(((Number(app.datos.despensa[it.clave].stock) || 0) + it.falta).toFixed(2));
+        delete app.tachados[it.clave];
+      });
+      guardar();
+      renderListaCompra();
+      avisar(`${items.length} alimentos sumados a tu despensa`);
+    }
+
+    /**
+     * =========================================================================
+     * PESTAÑA 3: RENDER MIS COMPRAS
+     * =========================================================================
+     */
+    function renderCompras() {
+      const compras = app.datos.compras || [];
+      const total = compras.reduce((s, c) => s + (Number(c.importe) || 0), 0);
+
+      document.getElementById('total-gastado-display').textContent = fmtEur(total);
+      document.getElementById('resumen-num-compras').textContent =
+        compras.length === 1 ? '1 compra anotada' : `${compras.length} compras anotadas`;
+      actualizarBadgesCabecera(calcularListaCompra());
+
+      const cont = document.getElementById('lista-historial-compras');
+      if (compras.length === 0) {
+        cont.innerHTML = `<p class="py-6 text-center text-sm text-slate-500">Todavía no has anotado ninguna compra.</p>`;
+        return;
+      }
+
+      cont.innerHTML = compras.map(c => `
+        <div class="py-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold text-slate-900">${esc(c.donde)}</span>
+              <span class="text-xs text-slate-400 tabular-nums">${esc(c.fecha)}</span>
+            </div>
+            ${c.nota ? `<p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">${esc(c.nota)}</p>` : ''}
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums">${fmtEur(c.importe)}</span>
+            <button type="button" data-cid="${c.id}" class="btn-del-compra text-xs font-semibold text-slate-400 hover:text-rose-600 px-2 py-1 rounded-lg cursor-pointer" title="Borrar compra">
+              Borrar
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      cont.querySelectorAll('.btn-del-compra').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.cid);
+          app.datos.compras = app.datos.compras.filter(x => x.id !== id);
+          guardar();
+          renderCompras();
+          avisar('Compra eliminada');
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * NAVEGACIÓN Y REINICIO
+     * =========================================================================
+     */
+    function irAPestana(nombrePestana) {
+      app.pestana = nombrePestana;
+
+      document.getElementById('vista-semana').classList.toggle('hidden', nombrePestana !== 'semana');
+      document.getElementById('vista-lista').classList.toggle('hidden', nombrePestana !== 'lista');
+      document.getElementById('vista-compras').classList.toggle('hidden', nombrePestana !== 'compras');
+
+      const mapaBotones = {
+        semana: document.getElementById('tab-semana'),
+        lista: document.getElementById('tab-lista'),
+        compras: document.getElementById('tab-compras')
+      };
+
+      Object.entries(mapaBotones).forEach(([key, btn]) => {
+        if (!btn) return;
+        btn.className = key === nombrePestana
+          ? 'pestana-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-bold transition cursor-pointer flex items-center gap-2 bg-emerald-600 text-white shadow-xs'
+          : 'pestana-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-bold transition cursor-pointer flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+
+      guardar();
+      if (nombrePestana === 'semana') {
+        renderSemana();
+        renderRecetasSencillas();
+      } else if (nombrePestana === 'lista') {
+        renderListaCompra();
+      } else if (nombrePestana === 'compras') {
+        renderCompras();
+      }
+    }
+
+    function actualizarListaYBadges() {
+      const items = calcularListaCompra();
+      actualizarBadgesCabecera(items);
+      if (app.pestana === 'lista') {
+        renderListaCompra(items);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      cargar();
+
+      // Poner fecha de hoy en el formulario de compra rápida
+      const cmpFecha = document.getElementById('cmp-fecha');
+      if (cmpFecha && !cmpFecha.value) {
+        cmpFecha.value = new Date().toISOString().slice(0, 10);
+      }
+
+      // Pestañas
+      document.getElementById('tab-semana').addEventListener('click', () => irAPestana('semana'));
+      document.getElementById('tab-lista').addEventListener('click', () => irAPestana('lista'));
+      document.getElementById('tab-compras').addEventListener('click', () => irAPestana('compras'));
+
+      // Lista de compra: marcar todo comprado
+      document.getElementById('btn-marcar-todo-comprado').addEventListener('click', marcarTodoComprado);
+
+      // Mis compras: añadir rápida
+      document.getElementById('form-compra-rapida').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fecha = document.getElementById('cmp-fecha').value || new Date().toISOString().slice(0, 10);
+        const donde = document.getElementById('cmp-donde').value.trim();
+        const nota = document.getElementById('cmp-nota').value.trim();
+        const importe = Math.max(0, parseFloat(document.getElementById('cmp-importe').value) || 0);
+
+        if (!donde) return;
+
+        app.datos.compras.unshift({
+          id: Date.now(),
+          fecha,
+          donde,
+          nota,
+          importe
+        });
+
+        document.getElementById('cmp-donde').value = '';
+        document.getElementById('cmp-nota').value = '';
+        document.getElementById('cmp-importe').value = '';
+        guardar();
+        renderCompras();
+        avisar('Compra guardada');
+      });
+
+      // Reiniciar ejemplo
+      const modalReinicio = document.getElementById('modal-reiniciar');
+      document.getElementById('btn-reiniciar-ejemplo').addEventListener('click', () => {
+        modalReinicio.classList.remove('hidden');
+        modalReinicio.classList.add('flex');
+      });
+      document.getElementById('btn-cancelar-reinicio').addEventListener('click', () => {
+        modalReinicio.classList.add('hidden');
+        modalReinicio.classList.remove('flex');
+      });
+      document.getElementById('btn-confirmar-reinicio').addEventListener('click', () => {
+        app.datos = crearEjemploInicial();
+        app.tachados = {};
+        guardar();
+        modalReinicio.classList.add('hidden');
+        modalReinicio.classList.remove('flex');
+        irAPestana(app.pestana);
+        avisar('Ejemplo reiniciado');
+      });
+
+      // Render inicial
+      actualizarBadgesCabecera(calcularListaCompra());
+      irAPestana(app.pestana || 'semana');
+    });
+  </script>
+</body>
+</html>
+```
